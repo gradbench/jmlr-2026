@@ -4,43 +4,38 @@
 \usepackage{hyperref}
 
 \title{GradBench}
-\author{Sam Estep}
+\author{TBD}
 \date{May 2026}
 
 \begin{document}
 
 \maketitle
 
-\section{Introduction}
+\appendix
 
-% Everything below this is the synopsis written by Troels; not a proposed part of the paper.
+\section{Synopsis for GradBench paper}
 
-\section{Synopsis for GradBench
-paper}\label{synopsis-for-gradbench-paper}
-
-This synopsis is a proposal for the contents of a paper on GradBench.
-The paper will mainly consist of a description of GradBench's purpose,
-design, and use, as well as light observations based on the tool
-implementations. The main inspiration is the
-\href{https://arxiv.org/abs/1807.10129}{ADBench paper}. This means the
-GradBench paper will have only minor scientific contributions in the
+This synopsis is a proposal for the contents of a paper on GradBench. The paper
+will mainly consist of a description of GradBench's purpose, design, and use, as
+well as light observations based on the tool implementations. The main
+inspiration is the ADBench
+paper\footnote{\url{https://arxiv.org/abs/1807.10129}}, although shorter. This
+means the GradBench paper will have only minor scientific contributions in the
 usual sense; rather it is a tool and software artifact paper.
 
-A potential venue for such a paper is JMLR, which is known to be willing
-to publish papers about software contributions, e.g., the
-\href{https://jmlr.org/papers/v27/25-1024.html}{paper on
-DifferentiationInterface.jl}.
+We plan on submitting the paper to the MLOSS section of JMLR, which publishes
+papers about software contributions, e.g., the paper on
+DifferentiationInterface.jl\footnote{\url{https://jmlr.org/papers/v27/25-1024.html}}.
+It has a four page limit. The focus is the software description.
 
-See also my
-\href{https://sigkill.dk/blog/2025-04-03-gradbench.html}{blog post} on
-GradBench for my perspective.
+See also Troels' blog post on GradBench for his perspective:
+\url{https://sigkill.dk/blog/2025-04-03-gradbench.html}.
 
-\subsection{Suggested paper contents}\label{suggested-paper-contents}
+\subsection{Suggested paper contents}
 
-\subsubsection{Motivation and scope}\label{motivation-and-scope}
+\subsubsection{Motivation and scope}
 
-Discuss the purpose of AD benchmark suite. For me there are two main
-goals:
+Discuss the purpose of AD benchmark suite. There are two main goals:
 
 \begin{enumerate}
 \def\labelenumi{\arabic{enumi}.}
@@ -66,10 +61,9 @@ is done by hand. There are also AD tools for automatically detecting
 sparsity, or doing completely other things, but it is not something
 exercised by GradBench at the moment.
 
-I would say the goals of GradBench are the following:
+We could say the goals of GradBench are the following:
 
 \begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
 \item
   Supporting a variety of benchmark problems (``evals''), and making it
   reasonably easy to add new ones.
@@ -86,21 +80,17 @@ I would say the goals of GradBench are the following:
   crucial when considering the goal of being polyglot.
 \end{enumerate}
 
-\subsubsection{Prior work and design
-considerations}\label{prior-work-and-design-considerations}
+\subsubsection{Prior work and design considerations}
 
 Previous AD benchmark suites:
 
 \begin{itemize}
 \item
   ADBench, probably the most significant one, quite polyglot.
-\item
-  \href{https://cmpad.readthedocs.io/}{cmpad}, which is in principle
-  polyglot, but currently only supports Python and C++.
-\item
-  \href{https://github.com/qobi/AD-Rosetta-Stone}{AD Rosetta Stone},
-  which is polyglot, but largely does not use any standard tools, rather
-  implementing various approaches manually.
+\item \texttt{cmpad}, which is in principle polyglot, but currently only
+  supports Python and C++.
+\item AD Rosetta Stone, which is polyglot, but largely does not use any standard
+  tools, rather implementing various approaches manually.
 \end{itemize}
 
 \texttt{cmpad} has the tighest scope and is also the easiest to run,
@@ -129,12 +119,11 @@ We should conclude that while validation can be done externally,
 performance metrics probably cannot, and are the responsibility of each
 tool.
 
-\subsubsection{Design of GradBench}\label{design-of-gradbench}
+\subsubsection{Design of GradBench}
 
 Here we should discuss the design, at two levels:
 
 \begin{enumerate}
-\def\labelenumi{\arabic{enumi}.}
 \item
   How evals and tools communicate over a text-based protocol,
   coordinated by the intermediary.
@@ -157,7 +146,7 @@ One of the big tradeoffs is that running GradBench implementations
 outside of the intermediary is not necessarily easy. We should argue for
 why we think this tradeoff is the right one.
 
-\subsubsection{Discussion of tools}\label{discussion-of-tools}
+\subsubsection{Discussion of tools}
 
 Discussing every single tool implementation (or even every eval) would
 be far too time consuming, but of course we need to show some sample
@@ -171,3 +160,8 @@ and the challenges involved in multi-threaded or GPU benchmarking.
 
 
 \end{document}
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: t
+%%% End:
