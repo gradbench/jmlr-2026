@@ -11,6 +11,42 @@
 
 \maketitle
 
+\section{Introduction}
+
+\ldots
+
+\section{Design}
+
+GradBench is built around benchmarks, called \emph{evals}, communicating with
+\emph{tools}, which are implementations of those benchmarks. Each eval and tool
+consists of a process that communicates via a message passing protocol based on
+JSON Lines, transmitted over standard input and output. The eval sends requests
+to the tools (such as "run the function with this name on this input"), and the
+tool responds with output and runtime information, which the eval then verifies.
+The messages are routed through another program, the \emph{intermediary}, which
+inspects the messages and uses them to print a human-readable summary of the
+process. The raw message log is also available and can be processed by scripts
+to perform plotting or any other analysis of interest.
+
+The tool is a reactive component, acting only in response to messages that are
+received. Evals take a more active part, send the first message, and are in
+control of workloads and validation. The intermediary is by far the most
+complicated part, not just because it has to deal with a user interface, but it
+must also orchestrate execution of the eval and tool, and enforces timeouts and
+protocol violations. This complexity gradient is intentional: we expect a large
+number of tools to be written, a smaller number of evals, and only one
+intermediary. The tools and evals can be written in whatever language is
+expedient, as long as they implement the protocol. The intermediary itself is
+written in Rust, as a program called \texttt{gradbench}.
+
+Due to tools and evals exclusively communicating over text streams, it is very
+easy to run them inside virtual machines or containers such as Docker images.
+This allows the use of arbitrarily exotic dependencies, as long as they can be
+described in a Dockerfile. And indeed, although GradBench does not
+\emph{require} eval and tool processes to run inside Docker, all included evals
+and tools are supplied alongside Dockerfiles, and the intermediary itself has
+convenience commands for building and running them.
+
 \appendix
 
 \section{Synopsis for GradBench paper}
