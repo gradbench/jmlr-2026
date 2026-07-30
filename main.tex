@@ -2,52 +2,182 @@
 \usepackage{graphicx} % Required for inserting images
 
 \usepackage{hyperref}
+\usepackage{comment}
 
 \title{GradBench}
-\author{Sam Estep, Guillaume Dalle, Valentin Churavy, Troels Henriksen, perhaps more...?}
-\date{May 2026}
+\author{Sam Estep, Guillaume Dalle, Valentin Churavy, Troels Henriksen}
+\date{July 2026}
 
 \begin{document}
 
 \maketitle
 
-\section{Introduction}
+\section{What is Automatic Differentiation (G)}
 
-\ldots
+Automatic differentiation (AD) is \dots
 
-\section{Design}
+\section{Benchmarking AD systems (G)}
 
-GradBench is built around benchmarks, called \emph{evals}, communicating with
-\emph{tools}, which are implementations of those benchmarks. Each eval and tool
-consists of a process that communicates via a message passing protocol based on
-JSON Lines, transmitted over standard input and output. The eval sends requests
-to the tools (such as "run the function with this name on this input"), and the
-tool responds with output and runtime information, which the eval then verifies.
-The messages are routed through another program, the \emph{intermediary}, which
-inspects the messages and uses them to print a human-readable summary of the
-process. The raw message log is also available and can be processed by scripts
-to perform plotting or any other analysis of interest.
+What to benchmark (accuracy, absolute performance, overhead).
 
-The tool is a reactive component, acting only in response to messages that are
-received. Evals take a more active part, send the first message, and are in
-control of workloads and validation. The intermediary is by far the most
-complicated part, not just because it has to deal with a user interface, but it
-must also orchestrate execution of the eval and tool, and enforces timeouts and
-protocol violations. This complexity gradient is intentional: we expect a large
-number of tools to be written, a smaller number of evals, and only one
-intermediary. The tools and evals can be written in whatever language is
-expedient, as long as they implement the protocol. The intermediary itself is
-written in Rust, as a program called \texttt{gradbench}.
+Why do we need a polyglot benchmark suite? Because AD is in some sense necessarily language-specific. (Enzyme claims otherwise, so we should discuss how far it gets!)
+
+\section{Existing AD benchmark suites (S)}
+
+There are a few existing AD benchmark suites.
+
+This paper~\cite{siskind2016} \dots
+
+ADBench \dots
+
+Their problems.
+
+In particular, AD systems may have exotic dependencies, making polyglot comparisons hard.
+
+\section{Design (T)}
+
+GradBench consists of \emph{evals} communicating with \emph{tools}, mediated by
+an \emph{intermediary}.
+%
+An eval corresponds to a benchmark and a tool to an implementation to that
+benchmark.
+%
+We distinguish ``eval'' as a concrete program that participates in
+the benchmarking process from ``benchmark'', which is the more high-level notion
+of the problem to be solved and measured.
+%
+The specification of a benchmark documents which messages are sent by the eval
+(such as "run the function with this name on this input"), and how the tool is
+expected to respond (such as evaluation results and performance metrics).
+%
+In practice, most of our evals follow a very similar protocol, described below.
+The \emph{intermediary}, which inspects the messages and uses them to print a
+human-readable summary of the process.
+%
+The raw message log is also available and can be processed by scripts to perform
+plotting or any other analysis of interest.
+
+A tool is a reactive component, acting only in response to messages that are
+received.
+%
+Evals take a more active part, send the first message, and are in control of
+workloads and validation.
+%
+The intermediary is the most complicated part, not just because it has to deal
+with a user interface, but it must also orchestrate execution of the eval and
+tool, and enforces timeouts and protocol violations.
+%
+This complexity gradient is intentional: we expect a large number of tools to be
+written, a smaller number of evals, and only one intermediary.
+%
+The tools and evals can be written in whatever language is expedient, as long as
+they implement the protocol.
+%
+The intermediary itself is written in Rust, as a program called
+\texttt{gradbench}.
 
 Due to tools and evals exclusively communicating over text streams, it is very
 easy to run them inside virtual machines or containers such as Docker images.
+%
 This allows the use of arbitrarily exotic dependencies, as long as they can be
-described in a Dockerfile. And indeed, although GradBench does not
-\emph{require} eval and tool processes to run inside Docker, all included evals
-and tools are supplied alongside Dockerfiles, and the intermediary itself has
-convenience commands for building and running them.
+described in a Dockerfile.
+%
+Although GradBench does not \emph{require} eval and tool processes to run inside
+Docker, all included evals and tools are supplied alongside Dockerfiles, and the
+intermediary itself has convenience commands for building and running them.
+
+\subsection{The common benchmark protocol}
+
+All current evals follow the same process, which we outline and motivate here.
+First, the eval sends a \texttt{start} message that contains the eval name and
+perhaps other configuration data, and the tool responds with the name of the
+tool and how it has been configured.
+%
+Then the eval sends a \texttt{define}
+message that specifies a ``module name'', typically the name of the benchmark in
+question. This is to allow tool implementations contain implementations of
+multiple benchmarks.
+%
+The purpose of the \texttt{define} message is to allow the
+tool to perform compilation or loading of code.
+%
+The tool responds with a success status, and optionally timing data---this is to
+allow measuring compile times (TODO this cannot be measured consistently for all
+implementations).
+
+After initialisation, the eval will send \texttt{evaluate} messages containing
+function names and workloads, in addition to information about how many
+evaluations to perform.
+%
+The tool must respond with evaluation results and runtime measurements.
+%
+After receiving the response, the eval will send an
+\texttt{analysis} message containing information about the validity of an
+\texttt{evaluate} message.
+%
+Although this message is received by the tool, it is sent for the benefit of the
+intermediary, which will use it to print a visual indication of whether
+evaluation produced the right result.
+
+\subsection{Generality of the design}
+
+TODO: Basic design is not AD-specific, evals can do whatever they want.
+
+\subsection{Specificity to AD}
+
+\section{Tool implementations (S)}
+
+Assuming good faith.
+
+Idiomatic code.
+
+\section{Case study (V)}
+
+An example of the kind of study that can be done with GradBench - investigating whether Enzyme subsumes all AD tools, or whether language-specific AD is still worthwhile.
+
+\bibliography{refs}
 
 \appendix
+
+\section{List of tools (G, V)}
+
+\section{List of evals (T)}
+
+\begin{table}
+  \centering
+  \begin{tabular}{lcl}
+    \textbf{Eval name} & \textbf{Origin} & \textbf{Problem character} \\\hline
+    \texttt{ba} & ADBench & Sparse block-structured Jacobian  \\
+    \texttt{gmm} & ADBench & Scalar-valued gradient \\
+    \texttt{lstm} & ADBench & Scalar-valued gradient, with loop \\
+    \texttt{ht} & ADBench & Sparse Jacobian \\
+    \texttt{det} & cmpad & Dense gradient \\
+    \texttt{llsq} & cmpad & Dense gradient \\
+    \texttt{ode} & cmpad & Dense gradient \\
+    \texttt{particle} & AD Rosetta Stone & Scalar nested AD \\
+    \texttt{saddle} & AD Rosetta Stone & Scalar nested AD \\
+    \texttt{kmeans} & Original & Sparse Hessian \\
+  \end{tabular}
+  \caption{Table of currently implemented evals, their origin, and a brief
+    description of their nature.}
+  \label{tab:evals}
+\end{table}
+
+Taken from existing benchmarks (for the most part)
+
+\section{Limitations (S, T)}
+
+Docker, GitHub Actions
+
+Isolating tools in Docker containers makes it more difficult to directly take
+advantage of specific hardware, most notably GPUs. While it is possible to
+access GPUs from within Docker, this requires specific setup of the Docker image
+itself, and is specific to a certain kind of GPU (e.g. NVIDIA or AMD). The
+Docker images provided by GradBench itself contain no such setup. It is of
+course possible to run tools outside of Docker, which would allow full hardware
+access, although at the cost of manually providing necessary dependencies.
+
+\begin{comment}
 
 \section{Synopsis for GradBench paper}
 
@@ -194,6 +324,7 @@ and whether it matters that some might not be.
 We should discuss the problem that our results are all single threaded,
 and the challenges involved in multi-threaded or GPU benchmarking.
 
+\end{comment}
 
 \end{document}
 
