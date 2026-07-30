@@ -19,7 +19,7 @@
       in
       {
         packages.default = pkgs.stdenvNoCC.mkDerivation {
-          name = "resume-cv";
+          name = "paper";
           src = ./.;
           inherit nativeBuildInputs;
           buildPhase = ''
