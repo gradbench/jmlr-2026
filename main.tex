@@ -1,16 +1,51 @@
-\documentclass{article}
-\usepackage{graphicx} % Required for inserting images
+\documentclass[twoside,11pt]{article}
 
-\usepackage{hyperref}
+% jmlr2e already provides epsfig, amssymb, natbib, graphicx and hyperref, and
+% sets the bibliography style to plainnat. Any additional packages must be
+% loaded after it.
+%
+% Drop the `preprint' option once the paper is accepted: it suppresses the
+% journal running head and the "Editor:" line, neither of which we can fill in
+% correctly yet.
+\usepackage[preprint]{jmlr2e}
+
 \usepackage{comment}
 
-\title{GradBench}
-\author{Sam Estep, Guillaume Dalle, Valentin Churavy, Troels Henriksen}
-\date{July 2026}
+% {volume}{year}{pages}{date submitted}{date published}{paper id}{author full names}
+% TODO: fill in volume, dates and paper id at production time.
+\usepackage{lastpage}
+\jmlrheading{1}{2026}{1-\pageref{LastPage}}{TODO}{TODO}{TODO}{Sam Estep, Guillaume Dalle, Valentin Churavy and Troels Henriksen}
+
+\ShortHeadings{GradBench}{Estep, Dalle, Churavy and Henriksen}
+\firstpageno{1}
 
 \begin{document}
 
+\title{GradBench}
+
+\author{\name Sam Estep \email estep@cmu.edu \\
+       \addr TODO
+       \AND
+       \name Guillaume Dalle \email TODO \\
+       \addr TODO
+       \AND
+       \name Valentin Churavy \email TODO \\
+       \addr TODO
+       \AND
+       \name Troels Henriksen \email TODO \\
+       \addr TODO}
+
+\editor{TODO}
+
 \maketitle
+
+\begin{abstract}%   <- trailing '%' for backward compatibility of .sty file
+  TODO: abstract.
+\end{abstract}
+
+\begin{keywords}
+  automatic differentiation, benchmarking, open source software
+\end{keywords}
 
 \section{What is Automatic Differentiation (G)}
 
@@ -26,7 +61,7 @@ Why do we need a polyglot benchmark suite? Because AD is in some sense necessari
 
 There are a few existing AD benchmark suites.
 
-This paper~\cite{siskind2016} \dots
+This paper~\citep{siskind2016} \dots
 
 ADBench \dots
 
@@ -135,8 +170,10 @@ Idiomatic code.
 
 An example of the kind of study that can be done with GradBench - investigating whether Enzyme subsumes all AD tools, or whether language-specific AD is still worthwhile.
 
-\bibliographystyle{plainnat}
-\bibliography{refs}
+% Acknowledgements and disclosure of funding go at the end, before the
+% appendices and references.
+\acks{TODO: acknowledgements, and the funding and competing-interest disclosure
+that JMLR requires.}
 
 \appendix
 
@@ -326,6 +363,9 @@ We should discuss the problem that our results are all single threaded,
 and the challenges involved in multi-threaded or GPU benchmarking.
 
 \end{comment}
+
+\vskip 0.2in
+\bibliography{refs}
 
 \end{document}
 
